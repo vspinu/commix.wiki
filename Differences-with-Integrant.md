@@ -130,3 +130,10 @@
   In Commix there is an enforced order of actions. For instance, you can run init
   on uninitialized or halted component but not on suspended one.
 
+
+- __IDE Completion of parameters is hard or impossible__
+
+  Because Integrant's config are plain maps, it would be hard to design
+  completion systems for IDEs. In Commix, as components are declared with
+  cx/com markers, it is straightforward to add support for completion which would pick
+  argument names from `init-key` method.
