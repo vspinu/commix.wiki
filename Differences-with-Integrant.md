@@ -1,7 +1,6 @@
 - __In Integrant system maps and component maps are different things__ 
 
-  System map is a flat single level map with keys being prototype component
-  keys.
+  System map is a flat single level map with prototype keys as entries:
 
   ```clojure
   ;; integrant config
@@ -40,7 +39,7 @@
 - __No provision for nested components.__ 
 
   Integrant enforces flat systems. Even with small systems this often leads to
-  confusing layout and make visual inspection and reasoning about dependencies
+  confusing layout and makes visual inspection and reasoning about dependencies
   hard.
   
   Often a component `:A` depends on another component `:B` but no other component
