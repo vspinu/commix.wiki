@@ -1,6 +1,7 @@
-- __In Integrant system maps and component maps are different things__ 
+- __Distinction between System and component maps__ 
 
-  System map is a flat single level map with prototype keys as entries:
+  In Integrant a system map is a flat, single level, map with prototype keys as
+  entries:
 
   ```clojure
   ;; integrant config
@@ -26,7 +27,14 @@
    [:ns/key :com2] {:b (ig/ref :com1)}}
   ```
   
-- __No provision for grouped components__
+  In Commix you would write 
+  
+  ```clojure
+  {:com1 (cx/com :nskey {:a 1})
+   :com2 (cx/com :nskey {:b (cx/ref :com1)})}
+  ```
+  
+- __Provision for grouped components__
 
    The following is not possible in integrant:
   
@@ -36,11 +44,11 @@
    :com1 (cx/com :ns2/key2
            {:coms (cx/ref :coms)})}
   ```
-- __No provision for nested components.__ 
+  
+- __Provision for nested components__ 
 
-  Integrant enforces flat systems. Even with small systems this often leads to
-  confusing layout and makes visual inspection and reasoning about dependencies
-  hard.
+  Integrant enforces flat systems. Even with small systems this often makes
+  visual inspection and understanding dependencies hard.
   
   Often a component `:A` depends on another component `:B` but no other component
   depends on `:B`. In integrant you have to write
@@ -57,11 +65,11 @@
         {:a (cx/com :ns-a/A)})}
   ```
 
-  Besides being more parsimonious Commix architecture emphasizes dependency
+  Besides being a bit more parsimonious Commix syntax emphasizes dependency
   relationship and makes it clear that component `[:B :a]` cannot be accessed by
   other components in the system map except of `:B`.
 
-- __No provision for modules or plugable configurations__
+- __Provision for modules or plugable configurations__
 
   Currently there is no way in Integrant to plug in an external
   configuration. In Commix it is as natural as adding a component to the map.
@@ -76,26 +84,25 @@
      :sub-sys2 (cx/com sys {:par 2})})
   ```
 
-- __Artificial distinction between return and no-return methods__ 
+- __Distinction between return and no-return methods__ 
 
   In integrant some methods are named with `!` (`halt-key!`,
   `suspend-key!`). Bang `!` is there to emphasize that the return value of a
   method is not used to update the system map. Arguably this is a somewhat
   confusing and non-idiomatic semantics.
   
-  In Commix values returned from all methods are automatically assoced into system
-  map allowing for idiomatic clojure pipelines which don't enforce
-  side-efectfull components.
+  In Commix values returned from all methods are automatically assoced into
+  system map allowing for idiomatic clojure pipelines which allow but don't
+  enforce side-efectfull components.
   
-- __Provision for side-efectufull systems only__ 
+- __Provision for side-efectufull systems__ 
 
-  Integrant was designed for side efectfull components only.  All Integrant's
-  methods are suposed to operate on original system map (which is first built
-  from the config). For instance return values of `halt!` or `suspend!` never
-  end up into the system map.
+  Integrant was designed for side efectfull components only. All Integrant's
+  methods are suposed to operate on original system map. For instance return
+  values of `halt!` or `suspend!` never end up into the system map.
   
   In Commix each action returns a modified system map which can be passed to the
-  following action in the pipeline:
+  next action in the pipeline:
   
   ```clojure
   (-> config
@@ -105,35 +112,48 @@
       (halt))
   ```
 
-- __No uniform life-cycle system__
+- __Uniform life-cycle system__
 
-  Integrant's life-cycle system doesn't follow a coherent pattern. For instance
-  `init` takes a config and returns a system by running a build process which at
-  some stage involves running `init-key` on components.  `suspend!` and `halt!`
-  take in systems and their return values are suposed to be discarded. `resume!`
-  takes in two system maps!
+  Integrant's life-cycle system doesn't quite follow a coherent pattern. For
+  instance `init` takes a config and returns a system by running a build process
+  which at some stage involves running `init-key` on components.  `suspend!` and
+  `halt!` take in systems and their return values are suposed to be
+  discarded. `resume!` takes in two system maps!
   
   In Commix config is part of the life-cycle - "config" == "uninitialized
   system" and `init` is no more special than any other life-cycle action.  Every
-  life-cycle method takes in a system and returns a system. Every life-cycle
+  life-cycle action takes in a system and returns a system. Every life-cycle
   action maps directly to life-cycle key method and writing custom life-cycle
   methods is close to trivial.
   
-- __No supervision of the life-cycle order__
+- __Supervision of the life-cycle order__
 
-  In Integrant (as well as other frameworks) it's up to the user to ensure that
-  methods are either fully idempotent or what they run in correct order. For
-  instance, it's up to you to run `(halt! sys [:key1 :key2])` and then ensure
-  that next `init` runs on keys `[:key1 :key2]` and their dependencies but no
-  other keys.
+  In Integrant it's up to the user to ensure that methods are either fully
+  idempotent or what they run in correct order. For instance, it's up to you to
+  run `(halt! sys [:key1 :key2])` and then ensure that next `init` runs on keys
+  `[:key1 :key2]` and their dependencies but no other keys.
   
   In Commix there is an enforced order of actions. For instance, you can run init
   on uninitialized or halted component but not on suspended one.
 
 
-- __IDE Completion of parameters is hard or impossible__
+- __IDE Completion of Parameters__
 
   Because Integrant's config are plain maps, it would be hard to design
-  completion systems for IDEs. In Commix, as components are declared with
-  cx/com markers, it is straightforward to add support for completion which would pick
+  completion systems for IDEs. In Commix, as components are declared with cx/com
+  markers, it is straightforward to add support for completion which would pick
   argument names from `init-key` method.
+
+- __Derived keys__
+
+  By design Integrant relies on derived composite keys to create unique names
+  within the system. In Commix this is not necessary because of the clear
+  separation between component's names within the system and component's
+  prototype key. 
+  
+  Still, derived keywords are often useful to inherit behavior from a set of
+  keys. Commix has no provision for inline specification of composite or derived
+  keys. Such derivation has a global scope and doesn't belong to system's
+  configuration. You will have to do that outside the system.
+  
+  
