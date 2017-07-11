@@ -1,6 +1,3 @@
-
-# Differences with [Integrant](https://github.com/weavejester/integrant)
-
 - __In Integrant system maps and component maps are different things__ 
 
   System map is a flat single level map with keys being prototype component
