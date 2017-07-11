@@ -47,7 +47,7 @@
   
   ```clojure
   {:ns-a/A {,,,}
-   :ns-b/B {:a (ig/ref :ns-b/B)}}
+   :ns-b/B {:a (ig/ref :ns-a/A)}}
    ```
 
   In Commix you can write it directly as a nested component:
@@ -83,7 +83,7 @@
   method is not used to update the system map. Arguably this is a somewhat
   confusing and non-idiomatic semantics.
   
-  In Commix the value returned from methods is automatically placed into system
+  In Commix values returned from all methods are automatically assoced into system
   map allowing for idiomatic clojure pipelines which don't enforce
   side-efectfull components.
   
@@ -99,10 +99,10 @@
   
   ```clojure
   (-> config
-      (cx/init)
-      (cx/suspend [[:some :path] [:other :path]])
-      (cx/resume)
-      (cx/halt))
+      (init)
+      (suspend [[:some :path] [:other :path]])
+      (resume)
+      (halt))
   ```
 
 - __No uniform life-cycle system__
