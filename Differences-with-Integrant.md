@@ -156,4 +156,7 @@
   keys. Such derivation has a global scope and doesn't belong to system's
   configuration. You will have to do that outside the system.
   
-  
+- __Life-cycle methods parameters__
+  TODO:
+- __Distributed vs centralized configuration__ 
+  TODO:
