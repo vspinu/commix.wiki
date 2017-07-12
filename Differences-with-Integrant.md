@@ -1,4 +1,4 @@
-- __Distinction between System and component maps__ 
+- __Distinction between system and component maps__ 
 
   In Integrant a system map is a flat, single level, map with prototype keys as
   entries:
